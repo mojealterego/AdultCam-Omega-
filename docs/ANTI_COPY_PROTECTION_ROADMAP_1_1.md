@@ -20,8 +20,18 @@ connected to the application.
 The module is a domain/security primitive only. It is not connected to a
 playback endpoint, media server, packager, CDN, entitlement database or DRM
 license service. The token is a bearer credential: anyone who obtains it can
-replay it until expiry unless a future gateway adds a JTI revocation/session
-store. The current \`jti\` is an identifier, not one-time-use enforcement.
+replay it until expiry unless the eventual gateway invokes the revocation
+check on every authorization decision. The current \`jti\` is an identifier,
+not one-time-use enforcement.
+
+A durable SQLite revocation repository is now present in
+\`adultcam/playback_revocations.py\`. It stores only the random JTI, revoked and
+expiry timestamps, and a bounded reason code; writes are idempotent and expired
+tombstones can be purged. The verifier accepts an injected revocation callback
+and fails closed if the repository cannot be checked or returns an invalid
+state. This is a tested building block, not yet integrated into an HTTP
+playback endpoint or scheduled retention worker.
+
 Tokens must be sent in an Authorization header, never in URLs. No token or
 signing secret should be written to logs or analytics.
 
