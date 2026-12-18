@@ -97,3 +97,13 @@ def test_noncanonical_oversized_and_non_ascii_tokens_are_rejected(keyring):
         verify_playback_token("a.b.c.extra", keyring, expected_asset_id="a1", now=100)
     with pytest.raises(PlaybackTokenError):
         verify_playback_token("abc.ą.abc", keyring, expected_asset_id="a1", now=100)
+
+
+def test_jti_accepts_base64url_leading_underscore_and_hyphen(keyring, monkeypatch):
+    from adultcam import playback_tokens
+
+    for jti in ("_" + "A" * 23, "-" + "B" * 23):
+        monkeypatch.setattr(playback_tokens.secrets, "token_urlsafe", lambda size, jti=jti: jti)
+        token = issue_playback_token(keyring, subject="u1", asset_id="a1", session_id=1, now=1000)
+        grant = verify_playback_token(token, keyring, expected_asset_id="a1", now=1001)
+        assert grant.token_id == jti
