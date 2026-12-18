@@ -99,7 +99,9 @@ def evaluate_broadcast_capability(
     Deliberately there is no ALLOW result until a real platform adapter is
     implemented, independently tested and enabled behind a reviewed gate.
     """
-    if content_class not in VALID_CONTENT_CLASSES:
+    if not isinstance(platform_id, str) or not platform_id or len(platform_id) > 40:
+        return _decision("BLOCKED_INVALID_PROVIDER_ID", "invalid")
+    if not isinstance(content_class, str) or content_class not in VALID_CONTENT_CLASSES:
         return _decision("BLOCKED_INVALID_CONTENT_CLASS", platform_id)
 
     provider = PROVIDER_BY_SLUG.get(platform_id)
