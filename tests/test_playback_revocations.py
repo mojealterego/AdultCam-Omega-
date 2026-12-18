@@ -51,7 +51,7 @@ def test_expired_revocation_is_ignored_then_purged(revocation_store):
     assert revocation_store.purge_expired(now=1101) == 0
 
 
-def test_revocation_callback_failure_blocks_playback(keyring=None):
+def test_revocation_callback_failure_blocks_playback():
     ring = PlaybackKeyRing({"k1": b"s" * 32}, "k1")
     token = issue_playback_token(ring, subject="viewer-1", asset_id="asset-1", session_id=4, now=1000)
 
