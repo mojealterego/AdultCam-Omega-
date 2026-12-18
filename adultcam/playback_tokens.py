@@ -25,6 +25,7 @@ _ISSUER = "adultcam"
 _AUDIENCE = "adultcam-playback"
 _SCOPE = "hls:read"
 _ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
+_JTI_PATTERN = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 _KID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 _B64_PATTERN = re.compile(r"^[A-Za-z0-9_-]+$")
 
@@ -155,7 +156,8 @@ def verify_playback_token(
         raise PlaybackTokenError("Invalid playback subject.")
     try:
         _validate_identifier(claims.get("asset"), "asset")
-        _validate_identifier(claims.get("jti"), "jti")
+        if not isinstance(claims.get("jti"), str) or not _JTI_PATTERN.fullmatch(claims["jti"]):
+            raise ValueError("Invalid jti.")
     except ValueError as exc:
         raise PlaybackTokenError("Invalid playback token identifier.") from exc
     if type(claims.get("sid")) is not int or claims["sid"] <= 0:
