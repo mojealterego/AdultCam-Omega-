@@ -167,3 +167,18 @@ Dopóki te warunki nie są potwierdzone, stan wersji 1.0.0 to BLOCKED. Kod 1.0.0
 Dodano izolowany tryb OFFLINE_LAB, który blokuje OBS START i odczyty API platform, a także trwały rejestr planowanych kont z jawnie nieskomunikowanym statusem. Operacje lokalne, analityka ręczna i syntetyczne próby FFmpeg mogą być kontynuowane bez zakładania kont.
 
 Wersja 1.0.0 GA pozostaje zablokowana do czasu przeprowadzenia rzeczywistych testów bezpieczeństwa toru wideo, OBS, integracji z autoryzowaną platformą, OIDC/HTTPS i testów urządzeniowych. Sam wpis do katalogu nigdy nie oznacza podłączenia konta.
+
+
+## Faza 1.1 — rejestr możliwości platform i bramki zgodności (wdrożone na main)
+
+**Wprowadzone:**
+- Kanoniczny katalog dostawców rozdziela oficjalnie opisane API/protokoły, obecny typ adaptera, stan konfiguracji, ograniczenia treści i rzeczywistą zdolność do nadawania.
+- Dodano domenową funkcję evaluate_broadcast_capability(), która działa bez sieci, domyślnie odmawia nadawania, nie traktuje samej dokumentacji API ani autoryzacji konta jako wdrożonego adaptera.
+- Twitch i YouTube są blokowane dla ADULT_EXPLICIT na podstawie ich opublikowanych zasad treści. Nie wolno używać ich API/ingest do kierowania materiałów niezgodnych z tymi zasadami.
+- GET /api/platforms/capabilities pokazuje teraz statyczną macierz dostawców także wtedy, gdy żaden read-only token nie jest skonfigurowany. Pole verified_integrations pozostaje 0, a platform_delivery pozostaje UNVERIFIED.
+- Dodano testy jednostkowe rejestru i test API w trybie OFFLINE_LAB.
+- Dodano dokumenty docs/PLATFORM_CAPABILITY_MATRIX_1_1.md i docs/ANTI_COPY_PROTECTION_ROADMAP_1_1.md; zaktualizowano granicę kontraktu adapterów.
+
+**Nie zrealizowano i nie wolno oznaczać jako gotowe:** automatycznego streamingu do dowolnej platformy; zewnętrznych adapterów nadawczych; DRM Widevine/FairPlay/PlayReady; szyfrowania HLS/DASH; licencjonowanego serwera kluczy; per-viewer forensic watermarkingu; CDN signed cookies/URLs; testów prawdziwego OBS, platform i urządzeń.
+
+**Następny etap:** uruchomić pełny zestaw w CI, naprawić konkretną regresję jeśli logi ją ujawnią, następnie zaprojektować oddzielny media plane dla własnej dystrybucji VOD/live (packager, origin, entitlement, signed playback grants, segment/key delivery) i dodać symulacje wygaśnięcia, odwołania, replay, cache leakage oraz wycieku tokenów. Platform adapter można dodać wyłącznie po osobnej weryfikacji aktualnego API, regulaminu, uprawnienia konta i testu niezależnego odbioru.
