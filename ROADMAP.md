@@ -188,7 +188,7 @@ Wersja 1.0.0 GA pozostaje zablokowana do czasu przeprowadzenia rzeczywistych tes
 
 - Dodano adultcam/playback_tokens.py: podpisywane HMAC-SHA256 granty związane z assetem, sesją, podmiotem, audience i zakresem hls:read, z maksymalnym TTL 900 s, ścisłą walidacją i obsługą rotacji kluczy kid.
 - Dodano testy wygaśnięcia, zmiany payloadu, niewłaściwego assetu/sesji, limitów danych i rotacji kluczy.
-- Testy lokalne wycinka: 15 passed (7 testów capability policy + 8 testów playback grantów); py_compile dla modułów i testów: PASS.
+- Testy lokalne wycinka: 16 passed (7 testów capability policy + 9 testów playback grantów, w tym deterministyczny test jti zaczynającego się od znaku Base64URL); py_compile dla modułów i testów: PASS.
 - Moduł nie jest podłączony do API, odtwarzacza, packagera, origin ani CDN. Grant jest bearer tokenem i może być odtwarzany do wygaśnięcia; jti jest identyfikatorem korelacyjnym, a nie mechanizmem jednorazowego użycia. Przed produkcyjnym wykorzystaniem potrzebny jest serwerowy entitlement/JTI revocation store, transport tylko przez Authorization header, redakcja logów i testy integracyjne.
 - CI zawiera teraz testy capability oraz playback-token w osobnym kroku. Pełny pipeline nie ma jeszcze potwierdzonego wyniku green.
 
