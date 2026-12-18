@@ -521,22 +521,31 @@ def create_app() -> FastAPI:
 
     @app.get('/api/platforms/capabilities')
     def platform_capabilities(_: str = Depends(auth)):
-        # External services remain MANUAL_ONLY until authorized integrations and
-        # current provider terms have been independently verified.
-        providers = []
-        if owner_stats_reader is not None:
-            providers.append({'provider':'CHATURBATE',
-                              'capability':'OFFICIAL_OWNER_STATS_READ_ONLY_CONFIGURED_NOT_LIVE_VERIFIED',
-                              'broadcast_operations':False,
-                              'platform_delivery':'UNVERIFIED'})
-        if twitch_reader is not None:
-            providers.append({'provider': 'TWITCH',
-                              'capability': 'OFFICIAL_READ_ONLY_CONFIGURED_NOT_LIVE_VERIFIED',
-                              'broadcast_operations': False,
-                              'adult_content_allowed': False,
-                              'delivery_verification': 'NOT_AVAILABLE'})
+        # The static catalogue is always shown. Configuring a read-only token
+        # never upgrades a provider to a broadcast adapter or delivery proof.
+        providers = public_catalog()
+        for provider in providers:
+            slug = provider['platform_id']
+            if slug == 'chaturbate':
+                provider['read_only_adapter_configured'] = owner_stats_reader is not None
+                provider['runtime_capability'] = (
+                    'OWNER_STATS_READ_ONLY_CONFIGURED_NOT_LIVE_VERIFIED'
+                    if owner_stats_reader is not None else 'NOT_CONFIGURED'
+                )
+            elif slug == 'twitch':
+                provider['read_only_adapter_configured'] = twitch_reader is not None
+                provider['runtime_capability'] = (
+                    'HELIX_READ_ONLY_CONFIGURED_NOT_LIVE_VERIFIED'
+                    if twitch_reader is not None else 'NOT_CONFIGURED'
+                )
+            else:
+                provider['read_only_adapter_configured'] = False
+                provider['runtime_capability'] = 'NOT_CONFIGURED'
+            provider['broadcast_operations'] = False
+            provider['platform_delivery'] = 'UNVERIFIED'
         return {'verified_integrations':0,'providers':providers,
                 'default_capability':'MANUAL_ONLY',
+                'automatic_broadcast_enabled':False,
                 'transmission_destination':'OBS_OUTPUT_ONLY',
                 'platform_delivery':'UNVERIFIED'}
 
