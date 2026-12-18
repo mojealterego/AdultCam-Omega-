@@ -50,3 +50,9 @@ def test_unknown_provider_and_invalid_content_class_fail_closed():
 def test_no_provider_claims_a_live_broadcast_adapter():
     assert PROVIDERS
     assert all(provider.broadcast_adapter_implemented is False for provider in PROVIDERS)
+
+
+def test_malformed_inputs_are_rejected_without_exceptions():
+    assert evaluate_broadcast_capability([], "GENERAL")["decision"] == "BLOCKED_INVALID_PROVIDER_ID"
+    assert evaluate_broadcast_capability("youtube", [])["decision"] == "BLOCKED_INVALID_CONTENT_CLASS"
+    assert evaluate_broadcast_capability("x" * 41, "GENERAL")["decision"] == "BLOCKED_INVALID_PROVIDER_ID"
