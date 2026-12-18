@@ -13,6 +13,7 @@ import math
 import re
 import secrets
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping
@@ -112,6 +113,7 @@ def verify_playback_token(
     expected_asset_id: str,
     expected_session_id: int | None = None,
     now: int | float | None = None,
+    revocation_check: Callable[[str, int], bool] | None = None,
 ) -> PlaybackGrant:
     """Verify signature, audience, asset binding, lifetime and supported scope."""
     _validate_identifier(expected_asset_id, "expected_asset_id")
@@ -177,6 +179,15 @@ def verify_playback_token(
         raise PlaybackTokenError("Playback token is not valid for this asset.")
     if expected_session_id is not None and claims["sid"] != expected_session_id:
         raise PlaybackTokenError("Playback token is not valid for this session.")
+    if revocation_check is not None:
+        try:
+            revoked = revocation_check(claims["jti"], current)
+        except Exception as exc:
+            raise PlaybackTokenError("Playback token revocation state unavailable.") from exc
+        if type(revoked) is not bool:
+            raise PlaybackTokenError("Playback token revocation state invalid.")
+        if revoked:
+            raise PlaybackTokenError("Playback token has been revoked.")
 
     return PlaybackGrant(
         subject=claims["sub"],
