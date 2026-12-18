@@ -182,3 +182,13 @@ Wersja 1.0.0 GA pozostaje zablokowana do czasu przeprowadzenia rzeczywistych tes
 **Nie zrealizowano i nie wolno oznaczać jako gotowe:** automatycznego streamingu do dowolnej platformy; zewnętrznych adapterów nadawczych; DRM Widevine/FairPlay/PlayReady; szyfrowania HLS/DASH; licencjonowanego serwera kluczy; per-viewer forensic watermarkingu; CDN signed cookies/URLs; testów prawdziwego OBS, platform i urządzeń.
 
 **Następny etap:** uruchomić pełny zestaw w CI, naprawić konkretną regresję jeśli logi ją ujawnią, następnie zaprojektować oddzielny media plane dla własnej dystrybucji VOD/live (packager, origin, entitlement, signed playback grants, segment/key delivery) i dodać symulacje wygaśnięcia, odwołania, replay, cache leakage oraz wycieku tokenów. Platform adapter można dodać wyłącznie po osobnej weryfikacji aktualnego API, regulaminu, uprawnienia konta i testu niezależnego odbioru.
+
+
+### Uzupełnienie fazy 1.1 — granty autoryzacji własnego odtwarzania
+
+- Dodano adultcam/playback_tokens.py: podpisywane HMAC-SHA256 granty związane z assetem, sesją, podmiotem, audience i zakresem hls:read, z maksymalnym TTL 900 s, ścisłą walidacją i obsługą rotacji kluczy kid.
+- Dodano testy wygaśnięcia, zmiany payloadu, niewłaściwego assetu/sesji, limitów danych i rotacji kluczy.
+- Testy lokalne wycinka: 15 passed (7 testów capability policy + 8 testów playback grantów); py_compile dla modułów i testów: PASS.
+- Moduł nie jest podłączony do API, odtwarzacza, packagera, origin ani CDN. Grant jest bearer tokenem i może być odtwarzany do wygaśnięcia; jti jest identyfikatorem korelacyjnym, a nie mechanizmem jednorazowego użycia. Przed produkcyjnym wykorzystaniem potrzebny jest serwerowy entitlement/JTI revocation store, transport tylko przez Authorization header, redakcja logów i testy integracyjne.
+- CI zawiera teraz testy capability oraz playback-token w osobnym kroku. Pełny pipeline nie ma jeszcze potwierdzonego wyniku green.
+
