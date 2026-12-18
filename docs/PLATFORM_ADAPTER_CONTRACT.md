@@ -2,7 +2,29 @@
 
 ## Stan wykonawczy
 
-Wersja 0.3.0 **nie łączy się z żadną platformą dla dorosłych** i nie emuluje obecności połączenia. `GET /api/platforms/capabilities` zwraca `verified_integrations=0`, pusty katalog providerów oraz `default_capability=MANUAL_ONLY`.
+AdultCam nie uruchamia zewnętrznych transmisji do dostawców. `GET /api/platforms/capabilities`
+i `GET /api/platform-registry` pokazują obecnie statyczny katalog możliwości:
+udokumentowane API/protokoły, stan implementacji adaptera oraz ograniczenia treści.
+`verified_integrations=0`, `automatic_broadcast_enabled=false`, wszystkie wpisy
+mają `broadcast_operations=false` i `platform_delivery=UNVERIFIED`.
+
+Katalog jawnie rozróżnia:
+- oficjalnie udokumentowaną możliwość API/ingest,
+- adapter rzeczywiście obecny w kodzie,
+- read-only status/statystyki,
+- ręczną konfigurację, która nie jest konektorem,
+- ograniczenia regulaminowe dotyczące kategorii treści.
+
+Twitch udostępnia API odczytu klucza transmisji, ale jego Wytyczne społeczności
+zabraniają publikowania treści pornograficznych. YouTube Live udostępnia
+RTMPS-ingest przez Live Streaming API, ale zasady YouTube zabraniają treści
+jawnie seksualnych przeznaczonych do gratyfikacji seksualnej. W konsekwencji
+rejestr blokuje trasę `ADULT_EXPLICIT` do tych platform przed jakimkolwiek
+wywołaniem zewnętrznym. Nie należy traktować API ingest jako zgody na treść.
+
+Decyzja domenowa `evaluate_broadcast_capability()` jest tylko funkcją
+polityki i nie wykonuje żądań sieciowych. Żaden dostawca nie ma w tym wydaniu
+aktywnego adaptera nadawczego.
 
 ## Kontrakt przyszłego adaptera
 
