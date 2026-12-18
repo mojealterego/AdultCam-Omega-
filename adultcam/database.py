@@ -121,6 +121,14 @@ class Database:
                 );
                 CREATE INDEX IF NOT EXISTS ingest_receipts_by_session
                     ON ingest_receipts(session_id, recorded_at);
+                CREATE TABLE IF NOT EXISTS playback_token_revocations (
+                    token_id TEXT PRIMARY KEY NOT NULL,
+                    revoked_at INTEGER NOT NULL CHECK(revoked_at > 0),
+                    expires_at INTEGER NOT NULL CHECK(expires_at > 0),
+                    reason_code TEXT NOT NULL CHECK(length(reason_code) BETWEEN 1 AND 48)
+                );
+                CREATE INDEX IF NOT EXISTS playback_revocations_by_expiry
+                    ON playback_token_revocations(expires_at);
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY, kind TEXT NOT NULL, subject TEXT NOT NULL,
                     detail_json TEXT NOT NULL, observed_at TEXT NOT NULL,
