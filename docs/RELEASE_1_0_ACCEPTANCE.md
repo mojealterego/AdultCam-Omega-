@@ -18,6 +18,7 @@ The release evidence bundle must include all checks with fresh supporting JSON f
 
 Validation:
   python -m pytest -q
+  python -m pytest -q tests/test_live_obs_wire.py tests/test_live_obs_fault_injection.py tests/test_stream_safety.py tests/test_database_recovery.py
   python -m compileall -q adultcam
   node --check adultcam/web/console.js
   python -m adultcam.rtmps_probe
