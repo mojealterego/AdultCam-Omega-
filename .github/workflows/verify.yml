@@ -16,7 +16,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -e '.[test]'
       - name: Verify provider capability and content-policy gates
-        run: python -m pytest -q tests/test_platform_capability_policy.py tests/test_110_platform_capability_api.py tests/test_playback_tokens.py
+        run: python -m pytest -q tests/test_platform_capability_policy.py tests/test_110_platform_capability_api.py tests/test_playback_tokens.py tests/test_playback_revocations.py
       - run: python -m pytest -q
       - run: python -m compileall -q adultcam
       - name: Verify FFmpeg availability and local RTMP receipt
